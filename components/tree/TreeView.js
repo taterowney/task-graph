@@ -22,6 +22,7 @@ import { restrictToWindowEdges } from "@dnd-kit/modifiers";
 
 import { ROOT_ID, flatten, getDescendantIds, isAncestor } from "@/lib/model";
 import { NodeRow } from "./NodeRow";
+import { TodayPanel } from "./TodayPanel";
 import { getProjection } from "./dndProjection";
 
 /** Pixels per indentation level — must match NodeRow's `depth * 1.25rem`. */
@@ -32,6 +33,7 @@ export function TreeView({ store }) {
   const [openId, setOpenId] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [activeId, setActiveId] = useState(null);
+  const [flashId, setFlashId] = useState(null);
 
   // Pointer needs a small drag threshold so taps still register as clicks;
   // touch uses a short press-and-hold so the page can still be scrolled.
@@ -64,6 +66,28 @@ export function TreeView({ store }) {
     }
   };
 
+  // Reveal a task in the main list: expand its ancestors, scroll to it, and
+  // briefly highlight it.
+  const revealNode = (id) => {
+    actions.expandAncestors(id);
+    setFlashId(id);
+    // Wait for the expansion to render before scrolling.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        document
+          .getElementById(`tg-node-${id}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }),
+    );
+    setTimeout(() => setFlashId((cur) => (cur === id ? null : cur)), 1600);
+  };
+
+  // Reveal the task and open its details panel (where the description lives).
+  const revealAndOpenDetails = (id) => {
+    setOpenId(id);
+    revealNode(id);
+  };
+
   const handleDragEnd = ({ active, over, delta }) => {
     setActiveId(null);
     if (!over || active.id === over.id) return;
@@ -80,6 +104,13 @@ export function TreeView({ store }) {
 
   return (
     <div>
+      <TodayPanel
+        doc={doc}
+        actions={actions}
+        onReveal={revealNode}
+        onOpenDetails={revealAndOpenDetails}
+      />
+
       <div className="mb-2 flex items-center justify-between">
         <span className="text-xs uppercase tracking-wide text-gray-400">
           {allRows.length} item{allRows.length === 1 ? "" : "s"}
@@ -125,6 +156,7 @@ export function TreeView({ store }) {
                   startEditing={editingId === node.id}
                   requestEdit={(id) => setEditingId(id)}
                   onEditingDone={() => setEditingId((cur) => (cur === node.id ? null : cur))}
+                  flash={flashId === node.id}
                 />
               ))}
             </div>

@@ -18,6 +18,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
 import { isTask } from "@/lib/model";
+import { Markdown } from "@/components/markdown/Markdown";
 import { NodeDetails } from "./NodeDetails";
 
 export function NodeRow({
@@ -30,6 +31,7 @@ export function NodeRow({
   startEditing,
   requestEdit,
   onEditingDone,
+  flash,
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(node.title);
@@ -155,12 +157,15 @@ export function NodeRow({
   return (
     <div
       ref={setNodeRef}
+      id={`tg-node-${node.id}`}
       style={sortableStyle}
       className={exiting ? "tg-exiting" : undefined}
       onAnimationEnd={onExitAnimationEnd}
     >
       <div
-        className="group flex items-center gap-1 rounded px-1 py-0.5 hover:bg-gray-50"
+        className={`group flex items-center gap-1 rounded px-1 py-0.5 transition-shadow hover:bg-gray-50 ${
+          flash ? "ring-2 ring-[#00007c]/50" : ""
+        }`}
         style={{ paddingLeft: `${depth * 1.25 + 0.25}rem` }}
       >
         {/* drag handle */}
@@ -205,16 +210,17 @@ export function NodeRow({
             onBlur={commitAndExit}
             onKeyDown={onKeyDown}
             placeholder="Untitled"
-            className="min-w-0 flex-1 border-b border-[#00007c] bg-transparent px-1 text-sm outline-none"
+            className="min-w-0 flex-1 border-b border-[#00007c] bg-transparent px-1 text-sm font-bold outline-none"
           />
         ) : (
           <button
             type="button"
+            title={node.title || "Untitled"}
             onClick={() => {
               setDraft(node.title);
               setEditing(true);
             }}
-            className={`min-w-0 flex-1 truncate px-1 text-left text-sm ${
+            className={`min-w-0 flex-1 truncate px-1 text-left text-sm font-bold ${
               node.done ? "text-gray-400 line-through" : "text-gray-800"
             }`}
           >
@@ -222,10 +228,13 @@ export function NodeRow({
           </button>
         )}
 
-        {/* due-date badge */}
-        <DueBadge node={node} />
+        {/* description preview — also the opener for the details panel */}
+        <DescriptionPreview node={node} isOpen={isOpen} onClick={onToggleOpen} />
 
-        {/* row actions (revealed on hover/focus) */}
+        {/* due-date badge — also a shortcut to open the details/description */}
+        <DueBadge node={node} onClick={onToggleOpen} />
+
+        {/* add sub-item */}
         <button
           type="button"
           title="Add sub-item"
@@ -233,16 +242,6 @@ export function NodeRow({
           className="w-7 shrink-0 text-lg text-gray-400 opacity-100 hover:text-gray-700 sm:w-6 sm:text-base sm:opacity-0 sm:group-hover:opacity-100"
         >
           +
-        </button>
-        <button
-          type="button"
-          title="Details"
-          onClick={onToggleOpen}
-          className={`w-7 shrink-0 text-gray-400 hover:text-gray-700 sm:w-6 ${
-            isOpen ? "opacity-100" : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-          }`}
-        >
-          ⋯
         </button>
       </div>
 
@@ -262,20 +261,65 @@ export function NodeRow({
   );
 }
 
-function DueBadge({ node }) {
+/**
+ * Opens the details panel; occupies up to half the row. Shows a single-line
+ * rendered preview of the description, or — when there is none — a faint row of
+ * dots that appears on hover. Has a minimum width so it never fully disappears.
+ */
+function DescriptionPreview({ node, isOpen, onClick }) {
+  const hasDescription = !!node.description && node.description.trim().length > 0;
+  return (
+    <button
+      type="button"
+      title="Details"
+      onClick={onClick}
+      className={`flex h-6 min-w-[2.5rem] max-w-[50%] flex-1 items-center overflow-hidden rounded px-1 text-left hover:bg-gray-100 ${
+        isOpen ? "bg-gray-100" : ""
+      }`}
+    >
+      {hasDescription ? (
+        // pointer-events-none so clicks (incl. on rendered links) open details.
+        <div className="md-content md-inline-preview pointer-events-none w-full text-sm text-gray-500">
+          <Markdown source={node.description} />
+        </div>
+      ) : (
+        <span className="flex w-full items-center opacity-0 group-hover:opacity-100">
+          <span className="w-full border-t border-dotted border-gray-400" />
+        </span>
+      )}
+    </button>
+  );
+}
+
+/**
+ * Due-date pill. When given `onClick` it becomes a button that acts as a
+ * shortcut to open the task's details/description.
+ */
+export function DueBadge({ node, onClick }) {
   if (!node.dueDate) return null;
   const due = new Date(node.dueDate);
   if (Number.isNaN(due.getTime())) return null;
   const overdue = !node.done && isBefore(due, startOfDay(new Date()));
+  const className = `shrink-0 rounded px-1.5 py-0.5 text-xs ${
+    overdue ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-500"
+  }`;
+  const label = `${format(due, "MMM d")}${node.recurrence ? " ↻" : ""}`;
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        title="Open details"
+        className={`${className} cursor-pointer hover:opacity-80`}
+      >
+        {label}
+      </button>
+    );
+  }
   return (
-    <span
-      className={`shrink-0 rounded px-1.5 py-0.5 text-xs ${
-        overdue ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-500"
-      }`}
-      title={node.recurrence ? "Recurring" : undefined}
-    >
-      {format(due, "MMM d")}
-      {node.recurrence ? " ↻" : ""}
+    <span className={className} title={node.recurrence ? "Recurring" : undefined}>
+      {label}
     </span>
   );
 }

@@ -51,7 +51,7 @@ export function NodeDetails({
   };
 
   return (
-    <div className="ml-8 mb-2 rounded-md border border-gray-200 bg-gray-50 p-3 space-y-3">
+    <div className="ml-8 mb-2 rounded-md border border-gray-200 bg-gray-50 p-3 space-y-3 shadow-sm">
       {/* Description */}
       <div className="space-y-1">
         <div className="flex items-center justify-between">
@@ -77,7 +77,7 @@ export function NodeDetails({
         ) : (
           <MarkdownEditor
             value={node.description || ""}
-            placeholder="Add notes… (markdown supported)"
+            placeholder="Add notes…"
             onChange={(value) => actions.updateNode(node.id, { description: value })}
           />
         )}
