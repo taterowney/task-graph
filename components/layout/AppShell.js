@@ -11,8 +11,8 @@
 
 export function AppShell({ title = "Task Graph", status = null, children }) {
   return (
-    <div className="min-h-screen bg-white text-gray-900">
-      <header className="sticky top-0 z-10 border-b border-gray-200 bg-white/90 backdrop-blur">
+    <div className="min-h-screen text-gray-900">
+      <header className="sticky top-0 z-10 bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3 sm:px-6">
           <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
           <div className="flex items-center gap-2">{status}</div>

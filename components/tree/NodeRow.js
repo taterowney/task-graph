@@ -33,7 +33,10 @@ export function NodeRow({
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(node.title);
+  const [exiting, setExiting] = useState(false);
   const inputRef = useRef(null);
+  // Action to run once the exit animation finishes (the real model deletion).
+  const pendingRemovalRef = useRef(null);
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: node.id,
@@ -106,6 +109,23 @@ export function NodeRow({
     }
   };
 
+  // Play the exit animation, then perform the actual deletion on animation end.
+  const animateThenRemove = (remove) => {
+    pendingRemovalRef.current = remove;
+    setExiting(true);
+  };
+  const onExitAnimationEnd = () => {
+    if (exiting && pendingRemovalRef.current) pendingRemovalRef.current();
+  };
+
+  // Completing a leaf, non-recurring task deletes it — animate that case.
+  const willDeleteOnComplete =
+    isTask(node) && !node.done && node.childIds.length === 0 && !node.recurrence;
+  const handleToggle = () => {
+    if (willDeleteOnComplete) animateThenRemove(() => actions.toggleDone(node.id));
+    else actions.toggleDone(node.id);
+  };
+
   const addChild = () => {
     if (node.collapsed) actions.setCollapsed(node.id, false);
     const id = actions.addNode(node.id, { type: "task", title: "" });
@@ -133,7 +153,12 @@ export function NodeRow({
   };
 
   return (
-    <div ref={setNodeRef} style={sortableStyle}>
+    <div
+      ref={setNodeRef}
+      style={sortableStyle}
+      className={exiting ? "tg-exiting" : undefined}
+      onAnimationEnd={onExitAnimationEnd}
+    >
       <div
         className="group flex items-center gap-1 rounded px-1 py-0.5 hover:bg-gray-50"
         style={{ paddingLeft: `${depth * 1.25 + 0.25}rem` }}
@@ -164,8 +189,8 @@ export function NodeRow({
           <input
             type="checkbox"
             checked={node.done}
-            onChange={() => actions.toggleDone(node.id)}
-            className="h-4 w-4 shrink-0 accent-blue-600"
+            onChange={handleToggle}
+            className="h-4 w-4 shrink-0 accent-[#00007c]"
           />
         ) : (
           <span className="w-4 shrink-0 text-center text-gray-400">•</span>
@@ -180,7 +205,7 @@ export function NodeRow({
             onBlur={commitAndExit}
             onKeyDown={onKeyDown}
             placeholder="Untitled"
-            className="min-w-0 flex-1 border-b border-blue-400 bg-transparent px-1 text-sm outline-none"
+            className="min-w-0 flex-1 border-b border-[#00007c] bg-transparent px-1 text-sm outline-none"
           />
         ) : (
           <button
@@ -230,6 +255,7 @@ export function NodeRow({
           canIndent={canIndent}
           canOutdent={canOutdent}
           onMove={move}
+          onDelete={() => animateThenRemove(() => actions.removeNode(node.id))}
         />
       )}
     </div>

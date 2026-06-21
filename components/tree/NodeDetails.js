@@ -29,7 +29,16 @@ const MarkdownEditor = dynamic(
   },
 );
 
-export function NodeDetails({ node, actions, canMoveUp, canMoveDown, canIndent, canOutdent, onMove }) {
+export function NodeDetails({
+  node,
+  actions,
+  canMoveUp,
+  canMoveDown,
+  canIndent,
+  canOutdent,
+  onMove,
+  onDelete,
+}) {
   const [showPreview, setShowPreview] = useState(false);
 
   const handleDelete = () => {
@@ -38,7 +47,7 @@ export function NodeDetails({ node, actions, canMoveUp, canMoveDown, canIndent, 
         node.childIds.length ? " and all of its sub-items" : ""
       }? This cannot be undone.`,
     );
-    if (ok) actions.removeNode(node.id);
+    if (ok) onDelete();
   };
 
   return (
@@ -51,7 +60,7 @@ export function NodeDetails({ node, actions, canMoveUp, canMoveDown, canIndent, 
           </span>
           <button
             type="button"
-            className="text-xs text-blue-600 hover:underline"
+            className="text-xs text-[#00007c] hover:underline"
             onClick={() => setShowPreview((v) => !v)}
           >
             {showPreview ? "Edit" : "Preview"}

@@ -18,6 +18,7 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { restrictToWindowEdges } from "@dnd-kit/modifiers";
 
 import { ROOT_ID, flatten, getDescendantIds, isAncestor } from "@/lib/model";
 import { NodeRow } from "./NodeRow";
@@ -86,7 +87,7 @@ export function TreeView({ store }) {
         <button
           type="button"
           onClick={addRoot}
-          className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+          className="add-task-btn rounded px-3 py-1.5 text-sm font-medium text-white"
         >
           + Add task
         </button>
@@ -98,6 +99,11 @@ export function TreeView({ store }) {
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
+          // Keep the dragged row clamped to the viewport. Auto-scroll stays on
+          // (so you can drag into off-screen list regions) but is slowed and
+          // limited to the vertical axis to avoid the runaway-scroll behavior.
+          modifiers={[restrictToWindowEdges]}
+          autoScroll={{ acceleration: 5, threshold: { x: 0, y: 0.2 } }}
           onDragStart={({ active }) => setActiveId(active.id)}
           onDragCancel={() => setActiveId(null)}
           onDragEnd={handleDragEnd}
@@ -106,7 +112,7 @@ export function TreeView({ store }) {
             items={rows.map(({ node }) => node.id)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="space-y-0.5 overflow-x-auto">
+            <div className="space-y-0.5">
               {rows.map(({ node, depth }) => (
                 <NodeRow
                   key={node.id}
@@ -140,7 +146,7 @@ function Empty({ onAdd }) {
       <button
         type="button"
         onClick={onAdd}
-        className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+        className="add-task-btn rounded px-4 py-2 text-sm font-medium text-white"
       >
         Create your first task
       </button>
