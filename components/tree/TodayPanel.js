@@ -29,7 +29,7 @@ function collectDueTodayOrPast(doc) {
 }
 
 export function TodayPanel({ doc, actions, onReveal, onOpenDetails }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   // Ids mid-exit-animation; the real completion runs when the animation ends.
   const [exitingIds, setExitingIds] = useState(() => new Set());
   const items = useMemo(() => collectDueTodayOrPast(doc), [doc]);

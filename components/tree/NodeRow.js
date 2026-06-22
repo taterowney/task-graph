@@ -163,10 +163,10 @@ export function NodeRow({
       onAnimationEnd={onExitAnimationEnd}
     >
       <div
-        className={`group flex items-center gap-1 rounded px-1 py-0.5 transition-shadow hover:bg-gray-50 ${
+        className={`tg-row group flex items-center gap-0.5 rounded pr-1 py-0.5 transition-shadow hover:bg-gray-50 sm:gap-1 ${
           flash ? "ring-2 ring-[#00007c]/50" : ""
         }`}
-        style={{ paddingLeft: `${depth * 1.25 + 0.25}rem` }}
+        style={{ "--tg-depth": depth }}
       >
         {/* drag handle */}
         <button
@@ -174,7 +174,7 @@ export function NodeRow({
           aria-label="Drag to move"
           {...attributes}
           {...listeners}
-          className="w-4 shrink-0 cursor-grab touch-none text-gray-300 opacity-100 hover:text-gray-600 active:cursor-grabbing sm:opacity-0 sm:group-hover:opacity-100"
+          className="w-3.5 shrink-0 cursor-grab touch-none text-sm text-gray-300 opacity-100 hover:text-gray-600 active:cursor-grabbing sm:w-4 sm:text-base sm:opacity-0 sm:group-hover:opacity-100"
         >
           ⠿
         </button>
@@ -184,7 +184,7 @@ export function NodeRow({
           type="button"
           aria-label={node.collapsed ? "Expand" : "Collapse"}
           onClick={() => hasChildren && actions.setCollapsed(node.id, !node.collapsed)}
-          className={`w-5 shrink-0 text-gray-400 ${hasChildren ? "hover:text-gray-700" : "invisible"}`}
+          className={`w-4 shrink-0 text-sm text-gray-400 sm:w-5 sm:text-base ${hasChildren ? "hover:text-gray-700" : "invisible"}`}
         >
           {node.collapsed ? "▸" : "▾"}
         </button>
@@ -210,7 +210,7 @@ export function NodeRow({
             onBlur={commitAndExit}
             onKeyDown={onKeyDown}
             placeholder="Untitled"
-            className="min-w-0 flex-1 border-b border-[#00007c] bg-transparent px-1 text-sm font-bold outline-none"
+            className="min-w-0 flex-1 border-b border-[#00007c] bg-transparent px-0.5 text-xs font-bold outline-none sm:px-1 sm:text-sm"
           />
         ) : (
           <button
@@ -220,7 +220,7 @@ export function NodeRow({
               setDraft(node.title);
               setEditing(true);
             }}
-            className={`min-w-0 flex-1 truncate px-1 text-left text-sm font-bold ${
+            className={`min-w-0 flex-1 truncate px-0.5 text-left text-xs font-bold sm:px-1 sm:text-sm ${
               node.done ? "text-gray-400 line-through" : "text-gray-800"
             }`}
           >

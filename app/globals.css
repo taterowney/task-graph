@@ -11,6 +11,16 @@ html {
   font-size: 150%;
 }
 
+/* Outliner row indentation, driven by --tg-depth so it can shrink on mobile. */
+.tg-row {
+  padding-left: calc(var(--tg-depth, 0) * 1.25rem + 0.25rem);
+}
+@media (max-width: 640px) {
+  .tg-row {
+    padding-left: calc(var(--tg-depth, 0) * 0.75rem + 0.125rem);
+  }
+}
+
 /* Subtle white-to-grey background, darker toward the bottom of the screen.
    Fixed attachment anchors it to the viewport regardless of scroll. */
 body {
